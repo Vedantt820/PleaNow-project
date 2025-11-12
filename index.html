@@ -1,0 +1,2636 @@
+\<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PleaNow - Online Legal Assistance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        /* All your existing CSS styles remain unchanged */
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #4f46e5;
+            --accent: #ec4899;
+            --light: #f3f4f6;
+            --dark: #1f2937;
+            --darker: #111827;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --gray: #9ca3af;
+            --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+            --gradient-accent: linear-gradient(135deg, var(--primary), var(--accent));
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Lato', sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        section {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+            color: var(--dark);
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .section-title span {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Button Styles */
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-accent {
+            background: var(--gradient-accent);
+            color: white;
+        }
+
+        .btn-accent:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(236, 72, 153, 0.4);
+        }
+
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            margin: 15px 0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin: 0 15px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 3px;
+            background: var(--gradient);
+            left: 0;
+            bottom: -5px;
+            transition: width 0.3s ease;
+            border-radius: 3px;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            font-size: 24px;
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 100px 0;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(79, 70, 229, 0.1) 100%);
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: var(--darker);
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-bottom: 40px;
+            animation: fadeInUp 1.2s ease;
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            animation: fadeInUp 1.4s ease;
+        }
+
+        /* Login Section */
+        .login-section {
+            padding: 80px 0;
+        }
+
+        .login-options {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .login-option {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient);
+        }
+
+        .login-option:hover {
+            transform: translateY(-10px);
+        }
+
+        .login-option h3 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--primary);
+            font-size: 1.8rem;
+        }
+
+        .login-icon {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+            outline: none;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        /* Dashboard Styles */
+        .dashboard {
+            padding: 40px 0;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .dashboard-title {
+            font-size: 2rem;
+            color: var(--darker);
+            font-weight: 700;
+        }
+
+        .request-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .request-table th, .request-table td {
+            padding: 18px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .request-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--darker);
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background-color: #fffbeb;
+            color: #f59e0b;
+        }
+
+        .status-accepted {
+            background-color: #ecfdf5;
+            color: #10b981;
+        }
+
+        .status-rejected {
+            background-color: #fef2f2;
+            color: #ef4444;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            transform: scale(0.9);
+            opacity: 0;
+            transition: all 0.4s ease;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* Profile Modal Styles */
+        .profile-verified {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .profile-pending {
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .otp-input {
+            letter-spacing: 8px;
+            font-size: 18px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .verification-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            border-radius: 10px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        .verification-pending {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--warning);
+            border-radius: 10px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--gray);
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: var(--error);
+        }
+
+        /* Footer Styles */
+        footer {
+            background: var(--darker);
+            color: white;
+            padding: 60px 0 20px;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 40px;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .footer-section p {
+            color: #d1d5db;
+            margin-bottom: 20px;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-section a {
+            color: #d1d5db;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-section a i {
+            margin-right: 10px;
+        }
+
+        .footer-section a:hover {
+            color: white;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            margin-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #9ca3af;
+        }
+
+        /* Page Styles */
+        .page {
+            display: none;
+            padding: 80px 0;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .about-content, .services-content, .contact-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-icon {
+            margin-bottom: 20px;
+        }
+
+        /* Request Form Styles */
+        .request-form-container {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            margin: 20px 0;
+        }
+
+        .form-step {
+            display: none;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        .form-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+            transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* ===== ADD MONITORING SYSTEM ===== */
+        /* ===== MONITORING SYSTEM STYLES ===== */
+        .monitoring-alert {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 5px solid #c23616;
+        }
+
+        .monitoring-warning {
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+            color: #2d3436;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 5px solid #e17055;
+        }
+
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            color: var(--success);
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--success);
+        }
+
+        .security-badge i {
+            margin-right: 10px;
+        }
+
+        /* ===== CLIENT/LAWYER DIFFERENTIATION ===== */
+        .client-experience {
+            border-left: 4px solid #3b82f6;
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+
+        .lawyer-experience {
+            border-left: 4px solid #8b5cf6;
+            background-color: rgba(139, 92, 246, 0.05);
+        }
+
+        .user-type-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .client-badge {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .lawyer-badge {
+            background-color: #ede9fe;
+            color: #5b21b6;
+        }
+
+        .client-option::before {
+            background: #3b82f6 !important;
+        }
+
+        .lawyer-option::before {
+            background: #8b5cf6 !important;
+        }
+
+        .client-option .login-icon {
+            color: #3b82f6 !important;
+            background: none !important;
+            -webkit-background-clip: unset !important;
+            background-clip: unset !important;
+        }
+
+        .lawyer-option .login-icon {
+            color: #8b5cf6 !important;
+            background: none !important;
+            -webkit-background-clip: unset !important;
+            background-clip: unset !important;
+        }
+
+        .btn-client {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-lawyer {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        /* ===== RESOURCES STYLES ===== */
+        .resources-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .resource-tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--dark);
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .resource-tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .resource-content {
+            display: none;
+        }
+
+        .resource-content.active {
+            display: block;
+        }
+
+        .faq-item {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 20px;
+        }
+
+        .faq-question {
+            font-weight: 600;
+            margin-bottom: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-answer {
+            color: var(--dark);
+            padding: 10px 0;
+            display: none;
+        }
+
+        .faq-answer.show {
+            display: block;
+        }
+
+        /* ===== NOTIFICATION SYSTEM ===== */
+        .notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3000;
+            max-width: 350px;
+        }
+
+        .notification {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border-left: 4px solid var(--primary);
+            animation: slideInRight 0.3s ease;
+        }
+
+        .notification.success {
+            border-left-color: var(--success);
+        }
+
+        .notification.warning {
+            border-left-color: var(--warning);
+        }
+
+        .notification.error {
+            border-left-color: var(--error);
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .notification-close {
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        /* ===== LOADING STATES ===== */
+        .loading {
+            position: relative;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .btn.loading {
+            color: transparent !important;
+        }
+
+        .btn.loading::after {
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top: 2px solid white;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .form-loading {
+            position: relative;
+        }
+
+        .form-loading::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.8);
+            z-index: 10;
+            border-radius: 10px;
+        }
+
+        .form-loading::after {
+            content: 'Processing...';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 11;
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+
+        .page-loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .page-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Verification Styles */
+        .verification-step {
+            display: none;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+
+        .verification-step.active {
+            display: block;
+        }
+
+        .verification-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+            padding: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .verification-pending {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--warning);
+            color: var(--warning);
+            padding: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            
+            .section-title {
+                font-size: 2.2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: rgb(255, 255, 255);
+                box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+                padding: 20px;
+                z-index: 100;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links li {
+                margin: 12px 0;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .hero h1 {
+                font-size: 2.3rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .login-options {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .login-option {
+                padding: 25px;
+            }
+            
+            .modal-content {
+                padding: 25px;
+            }
+            
+            .request-form-container {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo" data-page="home"><i class="fas fa-balance-scale"></i>PleaNow</a>
+            <button class="mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-links">
+                <li><a href="#" data-page="home">Home</a></li>
+                <li><a href="#" data-page="about">About</a></li>
+                <li><a href="#" data-page="services">Services</a></li>
+                <li><a href="#" data-page="resources">Resources</a></li>
+                <li><a href="#" data-page="contact">Contact</a></li>
+                <li id="login-nav-item"><a href="#" class="btn btn-primary" data-page="login">Login</a></li>
+                <li id="dashboard-nav-item" style="display: none;"><a href="#" class="btn btn-secondary" data-page="dashboard">Dashboard</a></li>
+                <li id="logout-nav-item" style="display: none;"><a href="#" class="btn btn-secondary" id="nav-logout-btn">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="home-page" class="page active">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container hero-content">
+                <h1>Legal Assistance <span>Made Simple</span></h1>
+                <p>Connect with experienced lawyers, get legal advice, and resolve your legal matters from the comfort of your home.</p>
+                <div class="hero-buttons">
+                    <a href="#" class="btn btn-primary" data-page="login" title="Get started with PleaNow by creating an account">Get Started</a>
+                    <a href="#" class="btn btn-secondary" data-page="services" title="Explore our legal services">Our Services</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section>
+            <div class="container">
+                <h2 class="section-title">Why Choose <span>PleaNow</span></h2>
+                <div class="features-grid">
+                    <div class="card">
+                        <div class="feature-icon">
+                            <i class="fas fa-clock fa-3x" style="color: #2563eb;"></i>
+                        </div>
+                        <h3>24/7 Availability</h3>
+                        <p>Access legal assistance anytime, anywhere. Our platform is available round the clock to address your legal concerns.</p>
+                    </div>
+                    <div class="card">
+                        <div class="feature-icon">
+                            <i class="fas fa-lock fa-3x" style="color: #2563eb;"></i>
+                        </div>
+                        <h3>Secure & Confidential</h3>
+                        <p>Your information is protected with bank-level security. All communications are encrypted and confidential.</p>
+                    </div>
+                    <div class="card">
+                        <div class="feature-icon">
+                            <i class="fas fa-dollar-sign fa-3x" style="color: #2563eb;"></i>
+                        </div>
+                        <h3>Affordable Services</h3>
+                        <p>Quality legal assistance at a fraction of traditional costs. Transparent pricing with no hidden fees.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section style="background-color: #f8f9fa;">
+            <div class="container">
+                <h2 class="section-title">How <span>It Works</span></h2>
+                <div class="features-grid">
+                    <div class="card">
+                        <div class="feature-icon">
+                            <div style="background: var(--gradient); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold;">1</div>
+                        </div>
+                        <h3>Create an Account</h3>
+                        <p>Sign up as a client or lawyer and complete your profile with necessary details.</p>
+                    </div>
+                    <div class="card">
+                        <div class="feature-icon">
+                            <div style="background: var(--gradient); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold;">2</div>
+                        </div>
+                        <h3>Submit Your Request</h3>
+                        <p>Describe your legal issue and provide relevant documents through our secure platform.</p>
+                    </div>
+                    <div class="card">
+                        <div class="feature-icon">
+                            <div style="background: var(--gradient); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold;">3</div>
+                        </div>
+                        <h3>Get Connected</h3>
+                        <p>We'll match you with qualified lawyers who can help with your specific legal needs.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Login Page - ONLY LOGIN FORMS -->
+    <div id="login-page" class="page">
+        <section class="login-section">
+            <div class="container">
+                <h2 class="section-title">Login to <span>PleaNow</span></h2>
+                <div class="login-options">
+                    <div class="login-option client-option">
+                        <div class="login-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h3>Client Login</h3>
+                        <form id="client-login-form">
+                            <div class="form-group">
+                                <label for="client-login-email">Email Address *</label>
+                                <input type="email" id="client-login-email" placeholder="Enter your email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="client-login-password">Password *</label>
+                                <div class="password-container">
+                                    <input type="password" id="client-login-password" placeholder="Enter your password" required>
+                                    <span class="toggle-password" id="toggle-client-login-password">
+                                        <i class="far fa-eye"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;" title="Login to your client account">Login as Client</button>
+                        </form>
+                        <p style="text-align: center; margin-top: 20px;">
+                            Don't have an account? <a href="#" data-page="signup" style="color: var(--primary);">Sign up here</a>
+                        </p>
+                    </div>
+                    <div class="login-option lawyer-option">
+                        <div class="login-icon">
+                            <i class="fas fa-gavel"></i>
+                        </div>
+                        <h3>Lawyer Login</h3>
+                        <form id="lawyer-login-form">
+                            <div class="form-group">
+                                <label for="lawyer-login-email">Email Address *</label>
+                                <input type="email" id="lawyer-login-email" placeholder="Enter your email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="lawyer-login-password">Password *</label>
+                                <div class="password-container">
+                                    <input type="password" id="lawyer-login-password" placeholder="Enter your password" required>
+                                    <span class="toggle-password" id="toggle-lawyer-login-password">
+                                        <i class="far fa-eye"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-accent" style="width: 100%;" title="Login to your lawyer account">Login as Lawyer</button>
+                        </form>
+                        <p style="text-align: center; margin-top: 20px;">
+                            Don't have an account? <a href="#" data-page="signup" style="color: var(--primary);">Apply here</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Signup Page - ONLY SIGNUP FORMS -->
+    <div id="signup-page" class="page">
+        <section class="login-section">
+            <div class="container">
+                <h2 class="section-title">Create Account on <span>PleaNow</span></h2>
+                <div class="login-options">
+                    <div class="login-option client-option">
+                        <div class="login-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h3>Client Sign Up</h3>
+                        <form id="client-signup-form">
+                            <div class="form-group">
+                                <label for="client-first-name">First Name *</label>
+                                <input type="text" id="client-first-name" placeholder="Enter your first name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="client-last-name">Last Name *</label>
+                                <input type="text" id="client-last-name" placeholder="Enter your last name" required>
+                            </div>
+                            
+                            <!-- Email with OTP Verification -->
+                            <div class="form-group">
+                                <label for="client-signup-email">Email Address *</label>
+                                <div style="display: flex; gap: 10px; align-items: center;">
+                                    <input type="email" id="client-signup-email" placeholder="Enter your email" style="flex: 1;" required>
+                                    <button type="button" class="btn btn-secondary" id="client-verify-email-btn" style="white-space: nowrap;" title="Send verification code to your email">
+                                        Verify Email
+                                    </button>
+                                </div>
+                                <div id="client-email-verification-section" style="display: none; margin-top: 10px;">
+                                    <div style="display: flex; gap: 10px; align-items: center;">
+                                        <input type="text" id="client-email-otp" placeholder="Enter OTP" class="otp-input" style="flex: 1;">
+                                        <button type="button" class="btn btn-primary" id="client-submit-email-otp" title="Submit the verification code">Verify OTP</button>
+                                    </div>
+                                    <small style="color: var(--gray);">OTP sent to your email</small>
+                                </div>
+                                <div id="client-email-verified-status" style="display: none; color: var(--success); margin-top: 5px;">
+                                    <i class="fas fa-check-circle"></i> Email Verified
+                                </div>
+                            </div>
+
+                            <!-- Phone with OTP Verification -->
+                            <div class="form-group">
+                                <label for="client-phone">Phone Number *</label>
+                                <div style="display: flex; gap: 10px; align-items: center;">
+                                    <input type="tel" id="client-phone" placeholder="Enter your phone number" style="flex: 1;" required>
+                                    <button type="button" class="btn btn-secondary" id="client-verify-phone-btn" style="white-space: nowrap;" title="Send verification code to your phone">
+                                        Verify Phone
+                                    </button>
+                                </div>
+                                <div id="client-phone-verification-section" style="display: none; margin-top: 10px;">
+                                    <div style="display: flex; gap: 10px; align-items: center;">
+                                        <input type="text" id="client-phone-otp" placeholder="Enter OTP" class="otp-input" style="flex: 1;">
+                                        <button type="button" class="btn btn-primary" id="client-submit-phone-otp" title="Submit the verification code">Verify OTP</button>
+                                    </div>
+                                    <small style="color: var(--gray);">OTP sent to your phone via SMS</small>
+                                </div>
+                                <div id="client-phone-verified-status" style="display: none; color: var(--success); margin-top: 5px;">
+                                    <i class="fas fa-check-circle"></i> Phone Verified
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="client-gender">Gender</label>
+                                <select id="client-gender">
+                                    <option value="">Select Gender</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                    <option value="prefer-not-to-say">Prefer not to say</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="client-aadhar">Aadhar Number *</label>
+                                <input type="text" id="client-aadhar" placeholder="Enter 12-digit Aadhar number" maxlength="12" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="client-signup-password">Password *</label>
+                                <div class="password-container">
+                                    <input type="password" id="client-signup-password" placeholder="Create a password" required>
+                                    <span class="toggle-password" id="toggle-client-signup-password">
+                                        <i class="far fa-eye"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="client-confirm-password">Confirm Password *</label>
+                                <div class="password-container">
+                                    <input type="password" id="client-confirm-password" placeholder="Confirm your password" required>
+                                    <span class="toggle-password" id="toggle-client-confirm-password">
+                                        <i class="far fa-eye"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Verification Status -->
+                            <div id="client-verification-status" class="verification-pending" style="display: none;">
+                                <i class="fas fa-exclamation-circle"></i> Please verify your email and phone number to continue
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary" style="width: 100%;" id="client-signup-btn" disabled title="Create your client account">Create Account</button>
+                        </form>
+                        <p style="text-align: center; margin-top: 20px;">
+                            Already have an account? <a href="#" data-page="login" style="color: var(--primary);">Login here</a>
+                        </p>
+                    </div>
+                    
+                    <div class="login-option lawyer-option">
+                        <div class="login-icon">
+                            <i class="fas fa-gavel"></i>
+                        </div>
+                        <h3>Lawyer Sign Up</h3>
+                        <form id="lawyer-signup-form">
+                            <div class="form-group">
+                                <label for="lawyer-first-name">First Name *</label>
+                                <input type="text" id="lawyer-first-name" placeholder="Enter your first name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="lawyer-last-name">Last Name *</label>
+                                <input type="text" id="lawyer-last-name" placeholder="Enter your last name" required>
+                            </div>
+                            
+                            <!-- Email with OTP Verification -->
+                            <div class="form-group">
+                                <label for="lawyer-signup-email">Email Address *</label>
+                                <div style="display: flex; gap: 10px; align-items: center;">
+                                    <input type="email" id="lawyer-signup-email" placeholder="Enter your email" style="flex: 1;" required>
+                                    <button type="button" class="btn btn-secondary" id="lawyer-verify-email-btn" style="white-space: nowrap;" title="Send verification code to your email">
+                                        Verify Email
+                                    </button>
+                                </div>
+                                <div id="lawyer-email-verification-section" style="display: none; margin-top: 10px;">
+                                    <div style="display: flex; gap: 10px; align-items: center;">
+                                        <input type="text" id="lawyer-email-otp" placeholder="Enter OTP" class="otp-input" style="flex: 1;">
+                                        <button type="button" class="btn btn-primary" id="lawyer-submit-email-otp" title="Submit the verification code">Verify OTP</button>
+                                    </div>
+                                    <small style="color: var(--gray);">OTP sent to your email</small>
+                                </div>
+                                <div id="lawyer-email-verified-status" style="display: none; color: var(--success); margin-top: 5px;">
+                                    <i class="fas fa-check-circle"></i> Email Verified
+                                </div>
+                            </div>
+
+                            <!-- Phone with OTP Verification -->
+                            <div class="form-group">
+                                <label for="lawyer-phone">Phone Number *</label>
+                                <div style="display: flex; gap: 10px; align-items: center;">
+                                    <input type="tel" id="lawyer-phone" placeholder="Enter your phone number" style="flex: 1;" required>
+                                    <button type="button" class="btn btn-secondary" id="lawyer-verify-phone-btn" style="white-space: nowrap;" title="Send verification code to your phone">
+                                        Verify Phone
+                                    </button>
+                                </div>
+                                <div id="lawyer-phone-verification-section" style="display: none; margin-top: 10px;">
+                                    <div style="display: flex; gap: 10px; align-items: center;">
+                                        <input type="text" id="lawyer-phone-otp" placeholder="Enter OTP" class="otp-input" style="flex: 1;">
+                                        <button type="button" class="btn btn-primary" id="lawyer-submit-phone-otp" title="Submit the verification code">Verify OTP</button>
+                                    </div>
+                                    <small style="color: var(--gray);">OTP sent to your phone via SMS</small>
+                                </div>
+                                <div id="lawyer-phone-verified-status" style="display: none; color: var(--success); margin-top: 5px;">
+                                    <i class="fas fa-check-circle"></i> Phone Verified
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="lawyer-bar-id">Bar Council ID *</label>
+                                <input type="text" id="lawyer-bar-id" placeholder="Enter your Bar Council ID" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="lawyer-experience">Years of Experience *</label>
+                                <select id="lawyer-experience" required>
+                                    <option value="">Select Experience</option>
+                                    <option value="0-2">0-2 years</option>
+                                    <option value="3-5">3-5 years</option>
+                                    <option value="6-10">6-10 years</option>
+                                    <option value="10+">10+ years</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="lawyer-specialization">Specialization *</label>
+                                <select id="lawyer-specialization" required>
+                                    <option value="">Select your specialization</option>
+                                    <option value="family">Family Law</option>
+                                    <option value="business">Business Law</option>
+                                    <option value="criminal">Criminal Law</option>
+                                    <option value="realestate">Real Estate Law</option>
+                                    <option value="immigration">Immigration Law</option>
+                                    <option value="corporate">Corporate Law</option>
+                                    <option value="intellectual">Intellectual Property</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="lawyer-signup-password">Password *</label>
+                                <div class="password-container">
+                                    <input type="password" id="lawyer-signup-password" placeholder="Create a password" required>
+                                    <span class="toggle-password" id="toggle-lawyer-signup-password">
+                                        <i class="far fa-eye"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="lawyer-confirm-password">Confirm Password *</label>
+                                <div class="password-container">
+                                    <input type="password" id="lawyer-confirm-password" placeholder="Confirm your password" required>
+                                    <span class="toggle-password" id="toggle-lawyer-confirm-password">
+                                        <i class="far fa-eye"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Verification Status -->
+                            <div id="lawyer-verification-status" class="verification-pending" style="display: none;">
+                                <i class="fas fa-exclamation-circle"></i> Please verify your email and phone number to continue
+                            </div>
+                            
+                            <button type="submit" class="btn btn-accent" style="width: 100%;" id="lawyer-signup-btn" disabled title="Apply for a lawyer account">Apply as Lawyer</button>
+                        </form>
+                        <p style="text-align: center; margin-top: 20px;">
+                            Already have an account? <a href="#" data-page="login" style="color: var(--primary);">Login here</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboard-page" class="page">
+        <section class="dashboard">
+            <div class="container">
+                <!-- User Profile Header -->
+                <div class="card" style="background: var(--gradient); color: white; margin-bottom: 30px;">
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <div style="width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div>
+                            <h2 id="user-fullname" style="margin-bottom: 5px;">Welcome User</h2>
+                            <p id="user-role" style="opacity: 0.9; margin-bottom: 5px;">Client</p>
+                            <p id="user-email" style="opacity: 0.8; font-size: 14px;">user@example.com</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-header">
+                    <div>
+                        <h2 class="dashboard-title" id="dashboard-main-title">Your Legal Dashboard</h2>
+                        <div id="user-welcome" style="color: var(--gray); font-size: 14px; margin-top: 5px;">
+                            Last login: <span id="last-login">Just now</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <button class="btn btn-primary" id="new-request-btn" title="Submit a new legal request">New Legal Request</button>
+                        <button class="btn btn-secondary" id="profile-btn" title="View and edit your profile">My Profile</button>
+                        <button class="btn btn-secondary" id="logout-btn" title="Logout from your account">Logout</button>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="features-grid" style="margin-bottom: 30px;">
+                    <div class="card">
+                        <div class="feature-icon">
+                            <i class="fas fa-file-contract" style="color: var(--primary);"></i>
+                        </div>
+                        <h3>Active Requests</h3>
+                        <p id="active-requests-count">2</p>
+                        <small>Currently being reviewed</small>
+                    </div>
+                    <div class="card">
+                        <div class="feature-icon">
+                            <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                        </div>
+                        <h3>Completed</h3>
+                        <p id="completed-requests-count">5</p>
+                        <small>Successfully resolved</small>
+                    </div>
+                    <div class="card">
+                        <div class="feature-icon">
+                            <i class="fas fa-clock" style="color: var(--warning);"></i>
+                        </div>
+                        <h3>Pending</h3>
+                        <p id="pending-requests-count">1</p>
+                        <small>Awaiting response</small>
+                    </div>
+                </div>
+                
+                <!-- Recent Activity -->
+                <div class="card">
+                    <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 20px;">
+                        <h3>Recent Legal Requests</h3>
+                        <button class="btn btn-secondary" id="view-all-requests" title="View all your legal requests">View All</button>
+                    </div>
+                    <table class="request-table">
+                        <thead>
+                            <tr>
+                                <th>Request ID</th>
+                                <th>Category</th>
+                                <th>Date Submitted</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requests-table-body">
+                            <tr>
+                                <td>#PN-2024-001</td>
+                                <td>Family Law</td>
+                                <td>Jan 15, 2024</td>
+                                <td><span class="status-badge status-accepted">Accepted</span></td>
+                                <td><a href="#" style="color: var(--primary);" title="View details of this request">View Details</a></td>
+                            </tr>
+                            <tr>
+                                <td>#PN-2024-002</td>
+                                <td>Real Estate</td>
+                                <td>Jan 12, 2024</td>
+                                <td><span class="status-badge status-pending">Pending</span></td>
+                                <td><a href="#" style="color: var(--primary);" title="View details of this request">View Details</a></td>
+                            </tr>
+                            <tr>
+                                <td>#PN-2024-003</td>
+                                <td>Business Law</td>
+                                <td>Jan 10, 2024</td>
+                                <td><span class="status-badge status-rejected">Rejected</span></td>
+                                <td><a href="#" style="color: var(--primary);" title="View details of this request">View Details</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Lawyer Specific Dashboard (Only visible to lawyers) -->
+                <div id="lawyer-dashboard" style="display: none;">
+                    <div class="card">
+                        <h3>Your Legal Practice</h3>
+                        <div class="features-grid">
+                            <div class="card">
+                                <h4>Case Load</h4>
+                                <p id="active-cases">3 Active Cases</p>
+                            </div>
+                            <div class="card">
+                                <h4>Success Rate</h4>
+                                <p id="success-rate">85% Success</p>
+                            </div>
+                            <div class="card">
+                                <h4>Client Reviews</h4>
+                                <p id="client-rating">⭐ 4.8/5.0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- About Page -->
+    <div id="about-page" class="page">
+        <section>
+            <div class="container about-content">
+                <h2 class="section-title">About <span>PleaNow</span></h2>
+                <div class="card">
+                    <p>PleaNow is a revolutionary online platform that connects individuals and businesses with qualified legal professionals. Our mission is to make legal assistance accessible, affordable, and convenient for everyone.</p>
+                    <p>Founded in 2020, we've helped thousands of clients resolve their legal issues through our network of experienced lawyers across various specializations.</p>
+                    <p>Our platform uses advanced matching algorithms to connect clients with lawyers who have the right expertise for their specific legal needs, ensuring the best possible outcomes.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Services Page -->
+    <div id="services-page" class="page">
+        <section>
+            <div class="container services-content">
+                <h2 class="section-title">Our <span>Services</span></h2>
+                <div class="features-grid">
+                    <div class="card">
+                        <div class="feature-icon">
+                            <i class="fas fa-users fa-2x" style="color: #2563eb;"></i>
+                        </div>
+                        <h3>Family Law</h3>
+                        <p>Divorce, child custody, adoption, and other family-related legal matters.</p>
+                    </div>
+                    <div class="card">
+                        <div class="feature-icon">
+                            <i class="fas fa-briefcase fa-2x" style="color: #2563eb;"></i>
+                        </div>
+                        <h3>Business Law</h3>
+                        <p>Business formation, contracts, intellectual property, and compliance issues.</p>
+                    </div>
+                    <div class="card">
+                        <div class="feature-icon">
+                            <i class="fas fa-home fa-2x" style="color: #2563eb;"></i>
+                        </div>
+                        <h3>Real Estate</h3>
+                        <p>Property transactions, leases, landlord-tenant disputes, and zoning issues.</p>
+                    </div>
+                    <div class="card">
+                        <div class="feature-icon">
+                            <i class="fas fa-gavel fa-2x" style="color: #2563eb;"></i>
+                        </div>
+                        <h3>Criminal Defense</h3>
+                        <p>Legal representation for criminal charges, DUI, and other criminal matters.</p>
+                    </div>
+                    <div class="card">
+                        <div class="feature-icon">
+                            <i class="fas fa-file-contract fa-2x" style="color: #2563eb;"></i>
+                        </div>
+                        <h3>Estate Planning</h3>
+                        <p>Wills, trusts, probate, and other estate planning services.</p>
+                    </div>
+                    <div class="card">
+                        <div class="feature-icon">
+                            <i class="fas fa-passport fa-2x" style="color: #2563eb;"></i>
+                        </div>
+                        <h3>Immigration</h3>
+                        <p>Visa applications, green cards, citizenship, and deportation defense.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Resources Page -->
+    <div id="resources-page" class="page">
+        <section>
+            <div class="container resources-content">
+                <h2 class="section-title">Legal <span>Resources</span></h2>
+                
+                <div class="resources-tabs">
+                    <div class="resource-tab active" data-tab="articles">Articles</div>
+                    <div class="resource-tab" data-tab="guides">Guides</div>
+                    <div class="resource-tab" data-tab="faqs">FAQs</div>
+                </div>
+                
+                <div class="resource-content active" id="articles-content">
+                    <div class="card">
+                        <h3>Understanding Your Legal Rights</h3>
+                        <p>This comprehensive article explains the fundamental legal rights every citizen should know, from freedom of speech to property rights and beyond.</p>
+                        <a href="#" class="btn btn-primary" title="Read this legal article">Read More</a>
+                    </div>
+                    <div class="card">
+                        <h3>When to Hire a Lawyer</h3>
+                        <p>Not sure if your situation requires legal assistance? This article helps you determine when it's time to seek professional help.</p>
+                        <a href="#" class="btn btn-primary" title="Read this legal article">Read More</a>
+                    </div>
+                </div>
+                
+                <div class="resource-content" id="guides-content">
+                    <div class="card">
+                        <h3>Step-by-Step Guide to Small Claims Court</h3>
+                        <p>This practical guide walks you through the process of filing a claim in small claims court, with tips for preparing your case.</p>
+                        <a href="#" class="btn btn-primary" title="Read this legal guide">Read Guide</a>
+                    </div>
+                    <div class="card">
+                        <h3>Creating Legally Binding Contracts</h3>
+                        <p>Learn what elements make a contract legally enforceable and how to protect yourself when entering agreements.</p>
+                        <a href="#" class="btn btn-primary" title="Read this legal guide">Read Guide</a>
+                    </div>
+                </div>
+                
+                <div class="resource-content" id="faqs-content">
+                    <div class="card">
+                        <div class="faq-item">
+                            <div class="faq-question">How much does it cost to use PleaNow? <i class="fas fa-chevron-down"></i></div>
+                            <div class="faq-answer">PleaNow offers both free and premium services. Initial consultations are often free, while representation and detailed advice may have associated costs that vary by lawyer.</div>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question">How quickly will a lawyer respond to my request? <i class="fas fa-chevron-down"></i></div>
+                            <div class="faq-answer">Most lawyers respond within 24-48 hours. You can specify your urgency level when submitting your request.</div>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question">Is my information kept confidential? <i class="fas fa-chevron-down"></i></div>
+                            <div class="faq-answer">Yes, all communications through PleaNow are encrypted and protected by attorney-client privilege where applicable.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Contact Page -->
+    <div id="contact-page" class="page">
+        <section>
+            <div class="container contact-content">
+                <h2 class="section-title">Contact <span>Us</span></h2>
+                <div class="card">
+                    <div style="display: flex; flex-wrap: wrap; gap: 30px;">
+                        <div style="flex: 1; min-width: 300px;">
+                            <h3>Get in Touch</h3>
+                            <p>Have questions or need assistance? Reach out to our support team.</p>
+                            <div style="margin-top: 30px;">
+                                <p><i class="fas fa-map-marker-alt" style="color: var(--primary); margin-right: 10px;"></i> New Indrapuri Colony Krishna Nagar Lucknow Uttar Pradesh 226023 </p>
+                                <p><i class="fas fa-phone" style="color: var(--primary); margin-right: 10px;"></i> (+91) 6307277816 </p>
+                                <p><i class="fas fa-envelope" style="color: var(--primary); margin-right: 10px;"></i> support@pleanow.com</p>
+                            </div>
+                        </div>
+                        <div style="flex: 1; min-width: 300px;">
+                            <form>
+                                <div class="form-group">
+                                    <label for="name">Your Name</label>
+                                    <input type="text" id="name" placeholder="Enter your name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="contact-email">Email Address</label>
+                                    <input type="email" id="contact-email" placeholder="Enter your email" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="message">Message</label>
+                                    <textarea id="message" placeholder="Enter your message" style="width: 100%; padding: 15px 20px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 16px; min-height: 150px;" required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary" title="Send your message to our support team">Send Message</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- New Request Modal -->
+    <div class="modal" id="request-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>New Legal Request</h3>
+                <button class="close-modal" title="Close this modal">&times;</button>
+            </div>
+            <div class="request-form-container">
+                <form id="request-form">
+                    <div class="form-step active" id="step-1">
+                        <div class="form-group">
+                            <label for="problem">1. What's the problem? *</label>
+                            <textarea id="problem" placeholder="Please describe your legal issue in detail" style="width: 100%; padding: 15px 20px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 16px; min-height: 150px;" required></textarea>
+                        </div>
+                        <div class="form-navigation">
+                            <button type="button" class="btn btn-secondary" id="next-to-step-2" title="Continue to next step">Next</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-step" id="step-2">
+                        <div class="form-group">
+                            <label for="location">2. What's your location? *</label>
+                            <input type="text" id="location" placeholder="Enter your city and state" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="address">Full Address</label>
+                            <input type="text" id="address" placeholder="Enter your full address (optional)">
+                        </div>
+                        <div class="form-navigation">
+                            <button type="button" class="btn btn-secondary" id="back-to-step-1" title="Go back to previous step">Back</button>
+                            <button type="button" class="btn btn-secondary" id="next-to-step-3" title="Continue to next step">Next</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-step" id="step-3">
+                        <div class="form-group">
+                            <label for="language">3. What's your preferred language? *</label>
+                            <select id="language" required>
+                                <option value="">Select your preferred language</option>
+                                <option value="english">English</option>
+                                <option value="spanish">Spanish</option>
+                                <option value="french">French</option>
+                                <option value="german">German</option>
+                                <option value="mandarin">Mandarin</option>
+                                <option value="hindi">Hindi</option>
+                                <option value="arabic">Arabic</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="other-language">If other, please specify:</label>
+                            <input type="text" id="other-language" placeholder="Enter your preferred language">
+                        </div>
+                        <div class="form-navigation">
+                            <button type="button" class="btn btn-secondary" id="back-to-step-2" title="Go back to previous step">Back</button>
+                            <button type="submit" class="btn btn-primary" title="Submit your legal request">Submit Request</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal" id="profile-modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3>My Profile</h3>
+                <button class="close-modal" title="Close this modal">&times;</button>
+            </div>
+            <div class="request-form-container">
+                <form id="profile-form">
+                    <!-- Profile Picture Section -->
+                    <div class="form-group" style="text-align: center;">
+                        <div style="position: relative; display: inline-block;">
+                            <img id="profile-picture-preview" src="https://via.placeholder.com/150" alt="Profile Picture" 
+                                style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 4px solid var(--primary);">
+                            <label for="profile-picture" style="position: absolute; bottom: 10px; right: 10px; background: var(--primary); color: white; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer;" title="Change your profile picture">
+                                <i class="fas fa-camera"></i>
+                            </label>
+                            <input type="file" id="profile-picture" accept="image/*" style="display: none;">
+                        </div>
+                        <p style="margin-top: 10px; color: var(--gray);">Click camera icon to change photo</p>
+                    </div>
+
+                    <!-- Personal Information -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label for="profile-first-name">First Name *</label>
+                            <input type="text" id="profile-first-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-last-name">Last Name *</label>
+                            <input type="text" id="profile-last-name" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile-dob">Date of Birth *</label>
+                        <input type="date" id="profile-dob" required>
+                    </div>
+
+                    <!-- Email with Verification -->
+                    <div class="form-group">
+                        <label for="profile-email">Email Address *</label>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <input type="email" id="profile-email" style="flex: 1;" required>
+                            <button type="button" class="btn btn-secondary" id="verify-email-btn" style="white-space: nowrap;" title="Send verification code to your email">
+                                Verify Email
+                            </button>
+                        </div>
+                        <div id="email-verification-section" style="display: none; margin-top: 10px;">
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <input type="text" id="email-otp" placeholder="Enter OTP" style="flex: 1;">
+                                <button type="button" class="btn btn-primary" id="submit-email-otp" title="Submit the verification code">Verify OTP</button>
+                            </div>
+                            <small style="color: var(--gray);">OTP sent to your email</small>
+                        </div>
+                        <div id="email-verified-status" style="display: none; color: var(--success); margin-top: 5px;">
+                            <i class="fas fa-check-circle"></i> Email Verified
+                        </div>
+                    </div>
+
+                    <!-- Phone with Verification -->
+                    <div class="form-group">
+                        <label for="profile-phone">Phone Number *</label>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <input type="tel" id="profile-phone" style="flex: 1;" required>
+                            <button type="button" class="btn btn-secondary" id="verify-phone-btn" style="white-space: nowrap;" title="Send verification code to your phone">
+                                Verify Phone
+                            </button>
+                        </div>
+                        <div id="phone-verification-section" style="display: none; margin-top: 10px;">
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <input type="text" id="phone-otp" placeholder="Enter OTP" style="flex: 1;">
+                                <button type="button" class="btn btn-primary" id="submit-phone-otp" title="Submit the verification code">Verify OTP</button>
+                            </div>
+                            <small style="color: var(--gray);">OTP sent to your phone via SMS</small>
+                        </div>
+                        <div id="phone-verified-status" style="display: none; color: var(--success); margin-top: 5px;">
+                            <i class="fas fa-check-circle"></i> Phone Verified
+                        </div>
+                    </div>
+
+                    <!-- Additional Information -->
+                    <div class="form-group">
+                        <label for="profile-gender">Gender</label>
+                        <select id="profile-gender">
+                            <option value="">Select Gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                            <option value="prefer-not-to-say">Prefer not to say</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile-aadhar">Aadhar Number</label>
+                        <input type="text" id="profile-aadhar" maxlength="12" readonly style="background-color: #f5f5f5;">
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="form-navigation">
+                        <button type="button" class="btn btn-secondary" id="cancel-profile-btn" title="Cancel editing your profile">Cancel</button>
+                        <button type="submit" class="btn btn-primary" title="Save your profile changes">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>PleaNow</h3>
+                    <p>Making legal assistance accessible to everyone through technology and innovation.</p>
+                    <div class="social-links">
+                        <a href="#" title="Follow us on Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" title="Follow us on Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" title="Connect with us on LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" title="Follow us on Instagram"><i class="fab fa-instagram"></i></a>
+                    </div>
+                    <div class="security-badge">
+                        <i class="fas fa-shield-alt"></i> Protected by Auto-Monitoring System & SSL Encryption
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#" data-page="home" title="Go to home page"><i class="fas fa-chevron-right"></i> Home</a></li>
+                        <li><a href="#" data-page="about" title="Learn more about us"><i class="fas fa-chevron-right"></i> About</a></li>
+                        <li><a href="#" data-page="services" title="Explore our services"><i class="fas fa-chevron-right"></i> Services</a></li>
+                        <li><a href="#" data-page="contact" title="Contact our support team"><i class="fas fa-chevron-right"></i> Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Legal Services</h3>
+                    <ul>
+                        <li><a href="#" title="Learn about family law services"><i class="fas fa-chevron-right"></i> Family Law</a></li>
+                        <li><a href="#" title="Learn about business law services"><i class="fas fa-chevron-right"></i> Business Law</a></li>
+                        <li><a href="#" title="Learn about real estate law services"><i class="fas fa-chevron-right"></i> Real Estate</a></li>
+                        <li><a href="#" title="Learn about criminal defense services"><i class="fas fa-chevron-right"></i> Criminal Defense</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Info</h3>
+                    <ul>
+                        <li><a href="#" title="View our location on map"><i class="fas fa-map-marker-alt"></i>New Indrapuri Colony Krishna Nagar Lucknow Uttar Pradesh 226023</a></li>
+                        <li><a href="tel:+916307277816" title="Call our support team"><i class="fas fa-phone"></i> (+91) 6307277816 </a></li>
+                        <li><a href="mailto:support@pleanow.com" title="Email our support team"><i class="fas fa-envelope"></i> support@pleanow.com</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 PleaNow. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ============================================
+        // FIREBASE CONFIGURATION
+        // ============================================
+      const firebaseConfig = {
+      apiKey: "AIzaSyAS25zuQl7rvssEX3-qaB_d2vzw4G3TL7Y",
+      authDomain: "pleanow.firebaseapp.com",
+      projectId: "pleanow",
+      storageBucket: "pleanow.firebasestorage.app",
+      messagingSenderId: "439190892725",
+      appId: "1:439190892725:web:f21f00686a0cba7d058efc",
+      measurementId: "G-9WKWF4DG3T"
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      // ================= Client Signup =================
+      document.getElementById('client-signup-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const email = document.getElementById('client-signup-email').value;
+        const password = document.getElementById('client-signup-password').value;
+        auth.createUserWithEmailAndPassword(email, password)
+          .then(userCredential => {
+            alert("✅ Client account created successfully!");
+          })
+          .catch(error => {
+            alert("❌ " + error.message);
+          });
+      });
+
+      // ================= Client Login =================
+      document.getElementById('client-login-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const email = document.getElementById('client-login-email').value;
+        const password = document.getElementById('client-login-password').value;
+        auth.signInWithEmailAndPassword(email, password)
+          .then(userCredential => {
+            alert("✅ Client login successful!");
+          })
+          .catch(error => {
+            alert("❌ " + error.message);
+          });
+      });
+
+
+
+        // ============================================
+        // PAGE NAVIGATION SYSTEM
+        // ============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Page navigation
+            const pages = document.querySelectorAll('.page');
+            const navLinks = document.querySelectorAll('[data-page]');
+            
+            function showPage(pageId) {
+                pages.forEach(page => {
+                    page.classList.remove('active');
+                });
+                const targetPage = document.getElementById(`${pageId}-page`);
+                if (targetPage) {
+                    targetPage.classList.add('active');
+                }
+                
+                // Scroll to top
+                window.scrollTo(0, 0);
+            }
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    showPage(page);
+                });
+            });
+            
+            // Mobile menu toggle
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+            const navLinksContainer = document.querySelector('.nav-links');
+            
+            if (mobileMenuBtn && navLinksContainer) {
+                mobileMenuBtn.addEventListener('click', function() {
+                    navLinksContainer.classList.toggle('active');
+                });
+            }
+            
+            // Password visibility toggle
+            const togglePasswordButtons = document.querySelectorAll('.toggle-password');
+            
+            togglePasswordButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const input = this.previousElementSibling;
+                    const icon = this.querySelector('i');
+                    
+                    if (input && icon) {
+                        if (input.type === 'password') {
+                            input.type = 'text';
+                            icon.classList.remove('fa-eye');
+                            icon.classList.add('fa-eye-slash');
+                        } else {
+                            input.type = 'password';
+                            icon.classList.remove('fa-eye-slash');
+                            icon.classList.add('fa-eye');
+                        }
+                    }
+                });
+            });
+            
+            // Modal functionality
+            const requestModal = document.getElementById('request-modal');
+            const newRequestBtn = document.getElementById('new-request-btn');
+            const closeModalBtn = document.querySelector('.close-modal');
+            
+            if (newRequestBtn && requestModal) {
+                newRequestBtn.addEventListener('click', function() {
+                    requestModal.style.display = 'flex';
+                    setTimeout(() => {
+                        requestModal.classList.add('active');
+                    }, 10);
+                });
+            }
+            
+            if (closeModalBtn && requestModal) {
+                closeModalBtn.addEventListener('click', function() {
+                    requestModal.classList.remove('active');
+                    setTimeout(() => {
+                        requestModal.style.display = 'none';
+                    }, 400);
+                });
+            }
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(e) {
+                if (e.target === requestModal) {
+                    requestModal.classList.remove('active');
+                    setTimeout(() => {
+                        requestModal.style.display = 'none';
+                    }, 400);
+                }
+            });
+            
+            // Form step navigation
+            const formSteps = document.querySelectorAll('.form-step');
+            let currentStep = 0;
+            
+            function showStep(stepIndex) {
+                formSteps.forEach((step, index) => {
+                    step.classList.toggle('active', index === stepIndex);
+                });
+                currentStep = stepIndex;
+            }
+            
+            const nextToStep2 = document.getElementById('next-to-step-2');
+            const nextToStep3 = document.getElementById('next-to-step-3');
+            const backToStep1 = document.getElementById('back-to-step-1');
+            const backToStep2 = document.getElementById('back-to-step-2');
+            
+            if (nextToStep2) {
+                nextToStep2.addEventListener('click', function() {
+                    // Validate step 1
+                    const problem = document.getElementById('problem');
+                    if (!problem || !problem.value) {
+                        showNotification('📝 Please describe your legal problem in detail', 'warning');
+                        return;
+                    }
+                    showStep(1);
+                });
+            }
+
+            if (nextToStep3) {
+                nextToStep3.addEventListener('click', function() {
+                    // Validate step 2
+                    const location = document.getElementById('location');
+                    if (!location || !location.value) {
+                        showNotification('📍 Please enter your location so we can find local lawyers', 'warning');
+                        return;
+                    }
+                    showStep(2);
+                });
+            }
+            
+            if (backToStep1) {
+                backToStep1.addEventListener('click', function() {
+                    showStep(0);
+                });
+            }
+            
+            if (backToStep2) {
+                backToStep2.addEventListener('click', function() {
+                    showStep(1);
+                });
+            }
+
+            // ============================================
+            // FIREBASE AUTHENTICATION SYSTEM
+            // ============================================
+            
+            // Track authentication state
+            auth.onAuthStateChanged((user) => {
+                if (user) {
+                    // User is signed in
+                    console.log('User is signed in:', user.email);
+                    updateNavigationForLoggedInUser();
+                    fetchUserData(user.uid);
+                    showPage('dashboard');
+                } else {
+                    // User is signed out
+                    console.log('User is signed out');
+                    updateNavigationForLoggedOutUser();
+                    showPage('home');
+                }
+            });
+
+            // Update navigation for logged in user
+            function updateNavigationForLoggedInUser() {
+                const loginNavItem = document.getElementById('login-nav-item');
+                const dashboardNavItem = document.getElementById('dashboard-nav-item');
+                const logoutNavItem = document.getElementById('logout-nav-item');
+                
+                if (loginNavItem) loginNavItem.style.display = 'none';
+                if (dashboardNavItem) dashboardNavItem.style.display = 'block';
+                if (logoutNavItem) logoutNavItem.style.display = 'block';
+            }
+
+            // Update navigation for logged out user
+            function updateNavigationForLoggedOutUser() {
+                const loginNavItem = document.getElementById('login-nav-item');
+                const dashboardNavItem = document.getElementById('dashboard-nav-item');
+                const logoutNavItem = document.getElementById('logout-nav-item');
+                
+                if (loginNavItem) loginNavItem.style.display = 'block';
+                if (dashboardNavItem) dashboardNavItem.style.display = 'none';
+                if (logoutNavItem) logoutNavItem.style.display = 'none';
+            }
+
+            // ============================================
+            // SIGNUP FUNCTIONALITY
+            // ============================================
+            
+            // Client Signup
+            const clientSignupForm = document.getElementById('client-signup-form');
+            if (clientSignupForm) {
+                clientSignupForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    
+                    const firstName = document.getElementById('client-first-name').value;
+                    const lastName = document.getElementById('client-last-name').value;
+                    const email = document.getElementById('client-signup-email').value;
+                    const password = document.getElementById('client-signup-password').value;
+                    const confirmPassword = document.getElementById('client-confirm-password').value;
+                    const phone = document.getElementById('client-phone').value;
+                    const gender = document.getElementById('client-gender').value;
+                    const aadhar = document.getElementById('client-aadhar').value;
+                    
+                    // Validation
+                    if (password !== confirmPassword) {
+                        showNotification('Passwords do not match', 'error');
+                        return;
+                    }
+                    
+                    if (password.length < 6) {
+                        showNotification('Password must be at least 6 characters', 'error');
+                        return;
+                    }
+                    
+                    try {
+                        // Create user with Firebase Auth
+                        const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                        const user = userCredential.user;
+                        
+                        // Save user data to Firestore
+                        await db.collection('users').doc(user.uid).set({
+                            firstName,
+                            lastName,
+                            email,
+                            phone,
+                            gender,
+                            aadhar,
+                            userType: 'client',
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                        
+                        showNotification('Account created successfully!', 'success');
+                        showPage('dashboard');
+                        
+                    } catch (error) {
+                        console.error('Signup error:', error);
+                        showNotification(getErrorMessage(error), 'error');
+                    }
+                });
+            }
+            
+            // Lawyer Signup
+            const lawyerSignupForm = document.getElementById('lawyer-signup-form');
+            if (lawyerSignupForm) {
+                lawyerSignupForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    
+                    const firstName = document.getElementById('lawyer-first-name').value;
+                    const lastName = document.getElementById('lawyer-last-name').value;
+                    const email = document.getElementById('lawyer-signup-email').value;
+                    const password = document.getElementById('lawyer-signup-password').value;
+                    const confirmPassword = document.getElementById('lawyer-confirm-password').value;
+                    const phone = document.getElementById('lawyer-phone').value;
+                    const barId = document.getElementById('lawyer-bar-id').value;
+                    const experience = document.getElementById('lawyer-experience').value;
+                    const specialization = document.getElementById('lawyer-specialization').value;
+                    
+                    // Validation
+                    if (password !== confirmPassword) {
+                        showNotification('Passwords do not match', 'error');
+                        return;
+                    }
+                    
+                    if (password.length < 6) {
+                        showNotification('Password must be at least 6 characters', 'error');
+                        return;
+                    }
+                    
+                    try {
+                        // Create user with Firebase Auth
+                        const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                        const user = userCredential.user;
+                        
+                        // Save user data to Firestore
+                        await db.collection('users').doc(user.uid).set({
+                            firstName,
+                            lastName,
+                            email,
+                            phone,
+                            barId,
+                            experience,
+                            specialization,
+                            userType: 'lawyer',
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                        
+                        showNotification('Account created successfully!', 'success');
+                        showPage('dashboard');
+                        
+                    } catch (error) {
+                        console.error('Signup error:', error);
+                        showNotification(getErrorMessage(error), 'error');
+                    }
+                });
+            }
+            
+            // ============================================
+            // LOGIN FUNCTIONALITY
+            // ============================================
+            
+            // Client Login
+            const clientLoginForm = document.getElementById('client-login-form');
+            if (clientLoginForm) {
+                clientLoginForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    
+                    const email = document.getElementById('client-login-email').value;
+                    const password = document.getElementById('client-login-password').value;
+                    
+                    try {
+                        await auth.signInWithEmailAndPassword(email, password);
+                        showNotification('Login successful!', 'success');
+                        showPage('dashboard');
+                    } catch (error) {
+                        console.error('Login error:', error);
+                        showNotification(getErrorMessage(error), 'error');
+                    }
+                });
+            }
+            
+            // Lawyer Login
+            const lawyerLoginForm = document.getElementById('lawyer-login-form');
+            if (lawyerLoginForm) {
+                lawyerLoginForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    
+                    const email = document.getElementById('lawyer-login-email').value;
+                    const password = document.getElementById('lawyer-login-password').value;
+                    
+                    try {
+                        await auth.signInWithEmailAndPassword(email, password);
+                        showNotification('Login successful!', 'success');
+                        showPage('dashboard');
+                    } catch (error) {
+                        console.error('Login error:', error);
+                        showNotification(getErrorMessage(error), 'error');
+                    }
+                });
+            }
+            
+            // ============================================
+            // LOGOUT FUNCTIONALITY
+            // ============================================
+            
+            const logoutBtn = document.getElementById('logout-btn');
+            const navLogoutBtn = document.getElementById('nav-logout-btn');
+            
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', () => {
+                    auth.signOut()
+                        .then(() => {
+                            showNotification('Logged out successfully', 'info');
+                            showPage('home');
+                        })
+                        .catch((error) => {
+                            console.error('Logout error:', error);
+                            showNotification('Error logging out', 'error');
+                        });
+                });
+            }
+
+            if (navLogoutBtn) {
+                navLogoutBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    auth.signOut()
+                        .then(() => {
+                            showNotification('Logged out successfully', 'info');
+                            showPage('home');
+                        })
+                        .catch((error) => {
+                            console.error('Logout error:', error);
+                            showNotification('Error logging out', 'error');
+                        });
+                });
+            }
+            
+            // ============================================
+            // FETCH USER DATA FROM FIRESTORE
+            // ============================================
+            
+            async function fetchUserData(userId) {
+                try {
+                    const userDoc = await db.collection('users').doc(userId).get();
+                    
+                    if (userDoc.exists) {
+                        const userData = userDoc.data();
+                        console.log('User data:', userData);
+                        
+                        // Update UI with user data
+                        updateUserUI(userData);
+                    } else {
+                        console.log('No user data found');
+                    }
+                } catch (error) {
+                    console.error('Error fetching user data:', error);
+                }
+            }
+            
+            // ============================================
+            // UPDATE UI WITH USER DATA
+            // ============================================
+            
+            function updateUserUI(userData) {
+                // Update user profile header
+                const userFullname = document.getElementById('user-fullname');
+                const userRole = document.getElementById('user-role');
+                const userEmail = document.getElementById('user-email');
+                const dashboardTitle = document.getElementById('dashboard-main-title');
+                
+                if (userFullname) userFullname.textContent = `Welcome, ${userData.firstName} ${userData.lastName}`;
+                if (userRole) userRole.textContent = userData.userType === 'lawyer' ? 'Legal Professional' : 'Client';
+                if (userEmail) userEmail.textContent = userData.email;
+                if (dashboardTitle) dashboardTitle.textContent = userData.userType === 'lawyer' ? 'Legal Practice Dashboard' : 'Your Legal Dashboard';
+
+                // Update last login time
+                const lastLogin = document.getElementById('last-login');
+                if (lastLogin) lastLogin.textContent = new Date().toLocaleString();
+
+                // Show/hide features based on user type
+                const newRequestBtn = document.getElementById('new-request-btn');
+                const lawyerDashboard = document.getElementById('lawyer-dashboard');
+                
+                if (userData.userType === 'lawyer') {
+                    if (newRequestBtn) newRequestBtn.style.display = 'none';
+                    if (lawyerDashboard) lawyerDashboard.style.display = 'block';
+                    
+                    // Update lawyer-specific stats
+                    const activeCasesEl = document.getElementById('active-cases');
+                    const successRateEl = document.getElementById('success-rate');
+                    const clientRatingEl = document.getElementById('client-rating');
+                    
+                    if (activeCasesEl) activeCasesEl.textContent = `${Math.floor(Math.random() * 5) + 1} Active Cases`;
+                    if (successRateEl) successRateEl.textContent = `${Math.floor(Math.random() * 30) + 70}% Success`;
+                    if (clientRatingEl) clientRatingEl.textContent = `⭐ ${(4 + Math.random()).toFixed(1)}/5.0`;
+                } else {
+                    if (newRequestBtn) newRequestBtn.style.display = 'block';
+                    if (lawyerDashboard) lawyerDashboard.style.display = 'none';
+                }
+            }
+            
+            // ============================================
+            // HELPER FUNCTIONS
+            // ============================================
+            
+            // Get user-friendly error messages
+            function getErrorMessage(error) {
+                switch (error.code) {
+                    case 'auth/email-already-in-use':
+                        return 'This email is already registered.';
+                    case 'auth/invalid-email':
+                        return 'Please enter a valid email address.';
+                    case 'auth/weak-password':
+                        return 'Password should be at least 6 characters.';
+                    case 'auth/user-not-found':
+                        return 'No account found with this email.';
+                    case 'auth/wrong-password':
+                        return 'Incorrect password.';
+                    case 'auth/too-many-requests':
+                        return 'Too many attempts. Please try again later.';
+                    default:
+                        return 'An error occurred. Please try again.';
+                }
+            }
+            
+            // Notification System
+            function showNotification(message, type = 'info') {
+                const container = document.getElementById('notification-container') || createNotificationContainer();
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.innerHTML = `
+                    <div class="notification-header">
+                        <strong>${type.charAt(0).toUpperCase() + type.slice(1)}</strong>
+                        <button class="notification-close">&times;</button>
+                    </div>
+                    <div>${message}</div>
+                `;
+                
+                container.appendChild(notification);
+                
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 5000);
+                
+                // Close button functionality
+                const closeBtn = notification.querySelector('.notification-close');
+                if (closeBtn) {
+                    closeBtn.onclick = () => notification.remove();
+                }
+            }
+
+            function createNotificationContainer() {
+                const container = document.createElement('div');
+                container.id = 'notification-container';
+                container.className = 'notification-container';
+                document.body.appendChild(container);
+                return container;
+            }
+            
+            // Resources Tab Functionality
+            function initResourcesTabs() {
+                document.querySelectorAll('.resource-tab').forEach(tab => {
+                    tab.addEventListener('click', function() {
+                        const tabName = this.getAttribute('data-tab');
+                        
+                        // Update tabs
+                        document.querySelectorAll('.resource-tab').forEach(t => t.classList.remove('active'));
+                        this.classList.add('active');
+                        
+                        // Update content
+                        document.querySelectorAll('.resource-content').forEach(c => c.classList.remove('active'));
+                        const targetContent = document.getElementById(`${tabName}-content`);
+                        if (targetContent) targetContent.classList.add('active');
+                    });
+                });
+                
+                // FAQ functionality
+                document.querySelectorAll('.faq-question').forEach(question => {
+                    question.addEventListener('click', function() {
+                        const answer = this.nextElementSibling;
+                        const icon = this.querySelector('i');
+                        
+                        if (answer && icon) {
+                            // Toggle answer
+                            answer.classList.toggle('show');
+                            
+                            // Toggle icon
+                            if (answer.classList.contains('show')) {
+                                icon.className = 'fas fa-chevron-up';
+                            } else {
+                                icon.className = 'fas fa-chevron-down';
+                            }
+                        }
+                    });
+                });
+            }
+
+            // Form Validation Enhancement
+            function enhanceFormValidation() {
+                const forms = document.querySelectorAll('form');
+                forms.forEach(form => {
+                    form.addEventListener('submit', function(e) {
+                        const inputs = this.querySelectorAll('input[required], select[required], textarea[required]');
+                        let isValid = true;
+                        
+                        inputs.forEach(input => {
+                            if (!input.value.trim()) {
+                                isValid = false;
+                                input.style.borderColor = 'var(--error)';
+                                const label = input.previousElementSibling;
+                                const fieldName = label ? label.textContent : 'this field';
+                                showNotification(`Please fill in ${fieldName}`, 'error');
+                            } else {
+                                input.style.borderColor = '';
+                            }
+                        });
+                        
+                        if (!isValid) {
+                            e.preventDefault();
+                        }
+                    });
+                });
+            }
+
+            // Form submissions
+            const loginForms = document.querySelectorAll('form');
+
+            loginForms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    if (this.id === 'client-login-form' || this.id === 'lawyer-login-form') {
+                        // Login forms - handled by Firebase Auth above
+                        return;
+                    } else if (this.id === 'client-signup-form' || this.id === 'lawyer-signup-form') {
+                        // Signup forms - handled by Firebase Auth above
+                        return;
+                    } else if (this.id === 'request-form') {
+                        // Request form
+                        if (!auth.currentUser) {
+                            showNotification('🔐 Please login first to submit a request', 'warning');
+                            showPage('login');
+                            return;
+                        }
+                        
+                        const problem = document.getElementById('problem')?.value;
+                        const location = document.getElementById('location')?.value;
+                        const language = document.getElementById('language')?.value;
+                        
+                        showNotification(`✅ Your legal request has been submitted successfully! We'll match you with suitable lawyers.`, 'success');
+                        if (closeModalBtn) closeModalBtn.click();
+                        this.reset();
+                        showStep(0);
+                    }
+                });
+            });
+
+            // Initialize everything when page loads
+            function initializeApp() {
+                initResourcesTabs();
+                enhanceFormValidation();
+
+                // Create notification container
+                createNotificationContainer();
+                
+                console.log('PleaNow with Firebase Integration Loaded Successfully');
+            }
+
+            // Initialize the app
+            initializeApp();
+        });
+    </script>
+</body>
+</html>
